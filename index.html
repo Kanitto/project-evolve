@@ -1,125 +1,40 @@
-<!doctype html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10182b">
-<meta name="description" content="PROJECT EVOLVE - AI Team Command Center">
-<link rel="manifest" href="manifest.json">
-<title>PROJECT EVOLVE</title>
-<style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--panel2:#1b2943;--line:#2b3a59;--text:#eef3ff;--muted:#a9b7d0;--accent:#78a9ff;--good:#57d6a0}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17294b 0,#0b1020 55%);color:var(--text);font:16px system-ui,-apple-system,"Noto Sans Thai",sans-serif}
-main{max-width:760px;margin:auto;padding:20px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}
-h1{font-size:25px;margin:0;letter-spacing:.04em}.sub,.muted{color:var(--muted);font-size:13px}.pill{border:1px solid #326b5a;color:#8ce8c1;border-radius:99px;padding:5px 10px;font-size:12px}
-.card{background:linear-gradient(145deg,#17243d,#121a2c);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0;box-shadow:0 10px 28px #0002}
-h2{font-size:17px;margin:0 0 12px}.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.agent{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:12px}.agent b{display:block}.agent small{color:var(--muted)}
-.tag{display:inline-block;margin-top:7px;font-size:11px;color:#ffd88a;background:#4b3b1d;padding:3px 7px;border-radius:20px}
-textarea,input{width:100%;background:#0d1527;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit;outline:none}
-textarea{min-height:105px;resize:vertical}button,.linkbtn{border:0;border-radius:12px;background:var(--accent);color:#071329;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
-button.secondary,.linkbtn.secondary{background:#263653;color:var(--text);border:1px solid var(--line)}
-button.danger{background:#4a2733;color:#ffdce4}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
-.job{border:1px solid var(--line);border-radius:13px;padding:12px;margin:9px 0;background:#101a2d}
-.job p{white-space:pre-wrap;margin:7px 0}.jobhead{display:flex;justify-content:space-between;gap:8px;align-items:center}
-textarea.response{min-height:75px;margin-top:8px}.empty{color:var(--muted);text-align:center;padding:15px}
-.notice{font-size:13px;color:#d5e2fb;line-height:1.6;background:#172a47;border-radius:12px;padding:12px}
-footer{color:var(--muted);font-size:12px;text-align:center;margin-top:22px}
-@media(min-width:560px){.agents{grid-template-columns:repeat(3,minmax(0,1fr))}}
-</style>
-</head>
-<body>
-<main>
-  <header class="top">
-    <div><h1>PROJECT EVOLVE</h1><div class="sub">AI TEAM COMMAND CENTER · v0.1</div></div>
-    <span class="pill">LOCAL MODE</span>
-  </header>
-
-  <section class="card">
-    <h2>ทีม AI ของคุณ</h2>
-    <div class="agents">
-      <div class="agent"><b>ChatGPT</b><small>วางแผนและสรุป</small><div class="tag">เปิดใช้งานผ่านลิงก์</div></div>
-      <div class="agent"><b>Gemini</b><small>ค้นคว้าและวิเคราะห์</small><div class="tag">เปิดใช้งานผ่านลิงก์</div></div>
-      <div class="agent"><b>Claude</b><small>ตรวจเหตุผลและคุณภาพ</small><div class="tag">เปิดใช้งานผ่านลิงก์</div></div>
-      <div class="agent"><b>Grok</b><small>มุมมองทางเลือก</small><div class="tag">เปิดใช้งานผ่านลิงก์</div></div>
-      <div class="agent"><b>Meta AI</b><small>ช่วยคิดสร้างสรรค์</small><div class="tag">เปิดใช้งานผ่านลิงก์</div></div>
-    </div>
-  </section>
-
-  <section class="card">
-    <h2>ศูนย์สั่งงาน</h2>
-    <p class="muted">พิมพ์งานหนึ่งครั้ง ระบบจะสร้างคำสั่งแยกบทบาทให้แต่ละ AI คุณเปิด AI แล้ววางคำสั่ง จากนั้นนำคำตอบกลับมาเก็บในงานเดียวกัน</p>
-    <textarea id="task" placeholder="ตัวอย่าง: ช่วยวางแผนสร้างแอปจดบันทึกสำหรับนักเรียน..."></textarea>
-    <div class="row" style="margin-top:10px">
-      <button id="create">สร้างงานและคำสั่งให้ทีม</button>
-      <button class="secondary" id="clearInput">ล้างข้อความ</button>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="jobhead"><h2>งานของทีม</h2><span class="muted" id="count">0 งาน</span></div>
-    <div id="jobs"><div class="empty">ยังไม่มีงาน เริ่มจากพิมพ์คำสั่งด้านบน</div></div>
-  </section>
-
-  <section class="card">
-    <h2>ความจำกลางในเครื่อง</h2>
-    <p class="muted">งานและคำตอบที่บันทึกจะเก็บไว้ในเบราว์เซอร์เครื่องนี้</p>
-    <div class="row">
-      <button class="secondary" id="export">สำรองข้อมูล</button>
-      <button class="secondary" id="importBtn">นำเข้าข้อมูล</button>
-      <button class="danger" id="wipe">ลบข้อมูลทั้งหมด</button>
-    </div>
-    <input type="file" id="file" accept="application/json" hidden>
-  </section>
-
-  <div class="notice"><b>ข้อจำกัดที่ควรรู้:</b> เวอร์ชันนี้ใช้ฟรีและทำงานเก็บงานในมือถือได้ แต่ยังไม่สามารถสั่งให้แอป AI ทั้งห้าคุยกันเองแบบอัตโนมัติได้ เพราะแต่ละบริการต้องอนุญาต API หรือช่องทางเชื่อมต่อก่อน การเปิดลิงก์และคัดลอกคำสั่งเป็นวิธีฟรีที่ปลอดภัยกว่า ไม่ต้องใส่รหัสผ่านหรือ API key</div>
-  <footer>PROJECT EVOLVE · ข้อมูลอยู่ในเบราว์เซอร์ของอุปกรณ์นี้</footer>
-</main>
-<script>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10182b"><link rel="manifest" href="manifest.json"><title>PROJECT EVOLVE v0.2</title><style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151e33;--panel2:#1b2943;--line:#2b3a59;--text:#eef3ff;--muted:#a9b7d0;--accent:#78a9ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17294b 0,#0b1020 55%);color:var(--text);font:16px system-ui,sans-serif}main{max-width:760px;margin:auto;padding:20px 16px 48px}.top,.jobhead,.row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.card,.job{background:linear-gradient(145deg,#17243d,#121a2c);border:1px solid var(--line);border-radius:18px;padding:16px;margin:13px 0}.sub,.muted{color:var(--muted);font-size:13px}.pill{border:1px solid #326b5a;color:#8ce8c1;border-radius:99px;padding:5px 10px;font-size:12px}.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.agent,.synthesis{background:#1b2943;border:1px solid var(--line);border-radius:13px;padding:12px}.agent small{display:block;color:var(--muted)}textarea,input{width:100%;background:#0d1527;border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);font:inherit}textarea{min-height:100px;resize:vertical}button,.linkbtn{border:0;border-radius:12px;background:#78a9ff;color:#071329;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;justify-content:center;align-items:center}.secondary,.linkbtn{background:#263653;color:var(--text);border:1px solid var(--line)}.danger{background:#4a2733;color:#ffdce4}.row>*{flex:1}.response{min-height:80px;margin:8px 0}.notice{font-size:13px;line-height:1.6;background:#172a47;border-radius:12px;padding:12px}h1{font-size:25px;margin:0}h2{font-size:17px}.empty{text-align:center;color:var(--muted);padding:15px}@media(min-width:560px){.agents{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><main>
+<header class="top"><div><h1>PROJECT EVOLVE</h1><div class="sub">AI TEAM COMMAND CENTER · v0.2</div></div><span class="pill">LOCAL MODE</span></header>
+<section class="card"><h2>ทีม AI ของคุณ</h2><div class="agents"><div class="agent"><b>ChatGPT</b><small>วางแผนและสรุป</small></div><div class="agent"><b>Gemini</b><small>ค้นคว้าและวิเคราะห์</small></div><div class="agent"><b>Claude</b><small>ตรวจเหตุผลและคุณภาพ</small></div><div class="agent"><b>Grok</b><small>มุมมองทางเลือก</small></div><div class="agent"><b>Meta AI</b><small>ช่วยคิดสร้างสรรค์</small></div></div></section>
+<section class="card"><h2>ศูนย์สั่งงาน</h2><p class="muted">พิมพ์งานหนึ่งครั้ง ระบบจะสร้างคำสั่งแยกบทบาทให้ AI แต่ละตัว</p><textarea id="task" placeholder="พิมพ์โจทย์ของคุณ..."></textarea><div class="row"><button id="create">สร้างงานและคำสั่งให้ทีม</button><button class="secondary" id="clearInput">ล้างข้อความ</button></div></section>
+<section class="card"><div class="jobhead"><h2>งานของทีม</h2><span class="muted" id="count">0 งาน</span></div><div id="jobs"><div class="empty">ยังไม่มีงาน</div></div></section>
+<section class="card"><h2>ความจำกลางในเครื่อง</h2><p class="muted">งาน คำตอบ และรายงานจะเก็บในเบราว์เซอร์เครื่องนี้</p><div class="row"><button class="secondary" id="export">สำรองข้อมูล</button><button class="secondary" id="importBtn">นำเข้าข้อมูล</button><button class="danger" id="wipe">ลบข้อมูลทั้งหมด</button></div><input type="file" id="file" accept="application/json" hidden></section>
+<div class="notice"><b>ข้อจำกัด:</b> v0.2 รวมคำตอบและสร้างคำสั่งสังเคราะห์ในเครื่อง แต่ยังต้องส่งคำสั่งให้ AI หนึ่งตัวช่วยสรุป แล้วนำรายงานกลับมาวางเอง ไม่มีการเชื่อม API อัตโนมัติ และไม่ต้องใส่ API key</div><footer class="muted">PROJECT EVOLVE · ข้อมูลอยู่ในเบราว์เซอร์ของอุปกรณ์นี้</footer>
+</main><script>
 const agents=[
- {name:"ChatGPT",url:"https://chatgpt.com/",role:"คุณเป็นหัวหน้าฝ่ายวางแผนของทีม EVOLVE วิเคราะห์โจทย์ แบ่งขั้นตอน และเสนอแผนที่ทำได้จริง"},
- {name:"Gemini",url:"https://gemini.google.com/",role:"คุณเป็นฝ่ายค้นคว้าและวิเคราะห์ของทีม EVOLVE ช่วยแยกข้อเท็จจริง สมมติฐาน และข้อมูลที่ควรตรวจสอบ"},
- {name:"Claude",url:"https://claude.ai/",role:"คุณเป็นฝ่ายตรวจสอบคุณภาพของทีม EVOLVE ช่วยหาจุดอ่อน ความเสี่ยง และเสนอวิธีปรับปรุง"},
- {name:"Grok",url:"https://grok.com/",role:"คุณเป็นฝ่ายมุมมองทางเลือกของทีม EVOLVE เสนอแนวคิดอีกด้านและข้อโต้แย้งที่มีประโยชน์"},
- {name:"Meta AI",url:"https://www.meta.ai/",role:"คุณเป็นฝ่ายสร้างสรรค์ของทีม EVOLVE เสนอวิธีทำให้งานเข้าใจง่ายและนำไปใช้ได้"}
-];
-const KEY="evolve_local_v1";
-let jobs=load();
+{name:"ChatGPT",url:"https://chatgpt.com/",role:"หัวหน้าฝ่ายวางแผน วิเคราะห์โจทย์และเสนอแผนที่ทำได้จริง"},
+{name:"Gemini",url:"https://gemini.google.com/",role:"ฝ่ายค้นคว้า แยกข้อเท็จจริง สมมติฐาน และข้อมูลที่ควรตรวจสอบ"},
+{name:"Claude",url:"https://claude.ai/",role:"ฝ่ายตรวจสอบคุณภาพ หาจุดอ่อน ความเสี่ยง และวิธีปรับปรุง"},
+{name:"Grok",url:"https://grok.com/",role:"ฝ่ายมุมมองทางเลือก เสนอแนวคิดอีกด้านและข้อโต้แย้ง"},
+{name:"Meta AI",url:"https://www.meta.ai/",role:"ฝ่ายสร้างสรรค์ เสนอวิธีทำให้งานเข้าใจง่ายและนำไปใช้ได้"}
+],KEY="evolve_local_v1";let jobs=load();
 function load(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
 function save(){localStorage.setItem(KEY,JSON.stringify(jobs));render()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function promptFor(job,a){return `PROJECT EVOLVE — งานทีม\nโจทย์: ${job.task}\n\nบทบาทของคุณ: ${a.role}\n\nโปรดตอบเป็นภาษาไทย จัดคำตอบให้ชัดเจน ระบุข้อจำกัดและสิ่งที่ยังไม่แน่ใจ ห้ามแต่งข้อมูลหรืออ้างว่าทำสิ่งที่ยังไม่ได้ทำ เมื่อเสร็จให้สรุปข้อเสนอแนะเพื่อส่งกลับ EVOLVE CORE`}
-function render(){
- const root=document.getElementById("jobs");document.getElementById("count").textContent=jobs.length+" งาน";
- if(!jobs.length){root.innerHTML='<div class="empty">ยังไม่มีงาน เริ่มจากพิมพ์คำสั่งด้านบน</div>';return}
- root.innerHTML=jobs.map(j=>`<article class="job">
- <div class="jobhead"><b>${esc(j.task.slice(0,70))}${j.task.length>70?"…":""}</b><button class="danger" data-del="${j.id}" style="padding:7px 9px">ลบ</button></div>
- <p>${esc(j.task)}</p><div class="muted">${esc(j.date)}</div>
- ${agents.map(a=>`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
- <div class="jobhead"><b>${a.name}</b><span class="muted">${j.answers?.[a.name]?"บันทึกคำตอบแล้ว":"รอคำตอบ"}</span></div>
- <div class="row" style="margin-top:7px"><button class="secondary" data-copy="${j.id}" data-agent="${a.name}">คัดลอกคำสั่ง</button><a class="linkbtn secondary" href="${a.url}" target="_blank" rel="noopener">เปิด ${a.name}</a></div>
- <textarea class="response" data-response="${j.id}" data-name="${a.name}" placeholder="วางคำตอบจาก ${a.name} ที่นี่">${esc(j.answers?.[a.name]||"")}</textarea>
- <button class="secondary" data-save="${j.id}" data-name="${a.name}" style="margin-top:6px">บันทึกคำตอบ</button>
- </div>`).join("")}
- </article>`).join("");
-}
-document.getElementById("create").onclick=()=>{
- const task=document.getElementById("task").value.trim();if(!task)return alert("กรุณาพิมพ์งานก่อน");
- jobs.unshift({id:Date.now(),task,date:new Date().toLocaleString("th-TH"),answers:{}});
- document.getElementById("task").value="";save();
-};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function agentPrompt(j,a){return `PROJECT EVOLVE — งานทีม\\nโจทย์: ${j.task}\\n\\nบทบาทของคุณ: ${a.role}\\n\\nตอบภาษาไทยให้ชัดเจน ระบุข้อจำกัดและสิ่งที่ยังไม่แน่ใจ ห้ามแต่งข้อมูล`}
+function synthPrompt(j){let answers=agents.map(a=>a.name+":\\n"+(j.answers?.[a.name]||"ยังไม่มีคำตอบ")).join("\\n\\n---\\n\\n");return `PROJECT EVOLVE — EVOLVE SYNTHESIS v0.2\\nโจทย์:\\n${j.task}\\n\\nคำตอบจาก AI ทั้งห้า:\\n${answers}\\n\\nโปรดสังเคราะห์เป็นรายงานภาษาไทย โดยแยกหัวข้อ: 1) สรุปเป้าหมาย 2) ประเด็นที่เห็นตรงกันพร้อมระบุว่าใครเห็นตรงกัน 3) ประเด็นที่เห็นต่าง/ขัดแย้ง 4) จุดแข็งที่ควรเก็บ 5) ความเสี่ยงและข้อมูลที่ต้องตรวจสอบ 6) แผนดำเนินการทีละขั้น 7) ข้อสรุปที่นำไปใช้ได้ ห้ามแต่งว่าตรวจสอบแหล่งข้อมูลแล้ว หากไม่มีหลักฐาน และแยกข้อเท็จจริง สมมติฐาน และข้อเสนอให้ชัดเจน`;}
+function render(){let root=document.getElementById("jobs");document.getElementById("count").textContent=jobs.length+" งาน";if(!jobs.length){root.innerHTML='<div class="empty">ยังไม่มีงาน เริ่มจากพิมพ์คำสั่งด้านบน</div>';return}
+root.innerHTML=jobs.map(j=>{let n=agents.filter(a=>(j.answers?.[a.name]||"").trim()).length;return `<article class="job"><div class="jobhead"><b>${esc(j.task.slice(0,70))}</b><button class="danger" data-del="${j.id}">ลบ</button></div><p>${esc(j.task)}</p><div class="muted">${esc(j.date)} · รับคำตอบ ${n}/5</div>${agents.map(a=>`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px"><div class="jobhead"><b>${a.name}</b><span class="muted">${(j.answers?.[a.name]||"").trim()?"บันทึกแล้ว":"รอคำตอบ"}</span></div><div class="row"><button class="secondary" data-copy="${j.id}" data-agent="${a.name}">คัดลอกคำสั่ง</button><a class="linkbtn" href="${a.url}" target="_blank" rel="noopener">เปิด ${a.name}</a></div><textarea class="response" data-response="${j.id}" data-name="${a.name}" placeholder="วางคำตอบจาก ${a.name}">${esc(j.answers?.[a.name]||"")}</textarea><button class="secondary" data-save="${j.id}" data-name="${a.name}">บันทึกคำตอบ</button></div>`).join("")}<div class="synthesis"><h3>EVOLVE SYNTHESIS · ${n}/5 คำตอบ</h3><p class="muted">สร้างคำสั่งรวมคำตอบ แล้วส่งให้ AI หนึ่งตัวช่วยสังเคราะห์รายงาน</p><div class="row"><button data-synth="${j.id}" ${n===0?"disabled":""}>สร้างคำสั่งสังเคราะห์</button><button class="secondary" data-copysynth="${j.id}" ${!j.synthesisPrompt?"disabled":""}>คัดลอกคำสั่ง</button></div>${j.synthesisPrompt?`<textarea readonly class="response">${esc(j.synthesisPrompt)}</textarea>`:""}<h3>รายงานสรุปสุดท้าย</h3><textarea data-final="${j.id}" class="response" placeholder="วางรายงานจาก AI ที่นี่">${esc(j.finalReport||"")}</textarea><button class="secondary" data-savefinal="${j.id}">บันทึกรายงานสรุป</button></div></article>`}).join("")}
+document.getElementById("create").onclick=()=>{let task=document.getElementById("task").value.trim();if(!task)return alert("กรุณาพิมพ์งานก่อน");jobs.unshift({id:Date.now(),task,date:new Date().toLocaleString("th-TH"),answers:{},synthesisPrompt:"",finalReport:""});document.getElementById("task").value="";save()};
 document.getElementById("clearInput").onclick=()=>document.getElementById("task").value="";
-document.getElementById("jobs").addEventListener("click",async e=>{
- const b=e.target.closest("button");if(!b)return;
- if(b.dataset.del){jobs=jobs.filter(j=>j.id!=b.dataset.del);save()}
- if(b.dataset.copy){const j=jobs.find(x=>x.id==b.dataset.copy),a=agents.find(x=>x.name===b.dataset.agent);const p=promptFor(j,a);try{await navigator.clipboard.writeText(p);b.textContent="คัดลอกแล้ว"}catch(err){prompt("คัดลอกคำสั่งนี้",p)}}
- if(b.dataset.save){const j=jobs.find(x=>x.id==b.dataset.save),name=b.dataset.name,field=document.querySelector(`[data-response="${j.id}"][data-name="${name}"]`);j.answers[name]=field.value;save();alert("บันทึกคำตอบแล้ว")}
+document.getElementById("jobs").addEventListener("click",async e=>{let b=e.target.closest("button");if(!b)return;
+if(b.dataset.del){if(confirm("ลบงานนี้หรือไม่?")){jobs=jobs.filter(j=>j.id!=b.dataset.del);save()}}
+if(b.dataset.copy){let j=jobs.find(x=>x.id==b.dataset.copy),a=agents.find(x=>x.name===b.dataset.agent),p=agentPrompt(j,a);try{await navigator.clipboard.writeText(p);b.textContent="คัดลอกแล้ว"}catch(err){prompt("คัดลอกคำสั่ง",p)}}
+if(b.dataset.save){let j=jobs.find(x=>x.id==b.dataset.save),name=b.dataset.name;j.answers[name]=document.querySelector(`[data-response="${j.id}"][data-name="${name}"]`).value;save();alert("บันทึกคำตอบแล้ว")}
+if(b.dataset.synth){let j=jobs.find(x=>x.id==b.dataset.synth);j.synthesisPrompt=synthPrompt(j);save();alert("สร้างคำสั่งสังเคราะห์แล้ว")}
+if(b.dataset.copysynth){let j=jobs.find(x=>x.id==b.dataset.copysynth);try{await navigator.clipboard.writeText(j.synthesisPrompt);b.textContent="คัดลอกแล้ว"}catch(err){prompt("คัดลอกคำสั่ง",j.synthesisPrompt)}}
+if(b.dataset.savefinal){let j=jobs.find(x=>x.id==b.dataset.savefinal);j.finalReport=document.querySelector(`[data-final="${j.id}"]`).value;save();alert("บันทึกรายงานแล้ว")}
 });
-document.getElementById("export").onclick=()=>{const blob=new Blob([JSON.stringify(jobs,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="evolve-backup.json";a.click();URL.revokeObjectURL(a.href)};
+document.getElementById("export").onclick=()=>{let blob=new Blob([JSON.stringify(jobs,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="evolve-backup-v02.json";a.click();URL.revokeObjectURL(a.href)};
 document.getElementById("importBtn").onclick=()=>document.getElementById("file").click();
-document.getElementById("file").onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw Error();jobs=data;save();alert("นำเข้าข้อมูลแล้ว")}catch(err){alert("ไฟล์ไม่ถูกต้อง")}};
-document.getElementById("wipe").onclick=()=>{if(confirm("ต้องการลบงานและความจำทั้งหมดในเครื่องนี้หรือไม่?")){jobs=[];save()}};
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-render();
-</script>
-</body></html>
+document.getElementById("file").onchange=async e=>{try{let f=e.target.files[0];if(!f)return;let d=JSON.parse(await f.text());if(!Array.isArray(d))throw Error();jobs=d;save();alert("นำเข้าข้อมูลแล้ว")}catch(err){alert("ไฟล์ไม่ถูกต้อง")}e.target.value=""};
+document.getElementById("wipe").onclick=()=>{if(confirm("ลบงานและความจำทั้งหมดในเครื่องนี้หรือไม่?")){jobs=[];save()}};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});render();
+</script></body></html>
