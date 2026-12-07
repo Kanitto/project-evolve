@@ -1,0 +1,9 @@
+{
+  "name": "PROJECT EVOLVE",
+  "short_name": "EVOLVE",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#10182b",
+  "description": "AI Team Command Center"
+}
